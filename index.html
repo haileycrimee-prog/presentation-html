@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Strictness as Practice: High School Life through Dimensions of Culture">
+  <meta name="theme-color" content="#202522">
+  <title>Strictness as Practice</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="icon-mark" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="11.5"/>
+      <path d="M4.5 16h23M16 4.5v23M8 8l16 16M24 8 8 24"/>
+    </symbol>
+    <symbol id="icon-arrow-down" viewBox="0 0 24 24">
+      <path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/>
+    </symbol>
+    <symbol id="icon-arrow-right" viewBox="0 0 24 24">
+      <path d="M4 12h15M12.5 5.5 19 12l-6.5 6.5"/>
+    </symbol>
+  </svg>
+
+  <div class="page-progress" aria-hidden="true">
+    <span id="pageProgress"></span>
+  </div>
+
+  <header class="site-header" id="siteHeader">
+    <a class="brand" id="siteBrand" href="#top" aria-label="Strictness as Practice">
+      <svg class="brand-mark" aria-hidden="true"><use href="#icon-mark"></use></svg>
+      <span id="brandText">Strictness as Practice</span>
+    </a>
+    <nav class="site-nav" id="siteNav" aria-label="Presentation sections"></nav>
+  </header>
+
+  <main id="storyRoot"></main>
+
+  <noscript>
+    <p class="noscript">This presentation requires JavaScript to display its content.</p>
+  </noscript>
+
+  <script src="content.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
