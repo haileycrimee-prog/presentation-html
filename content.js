@@ -93,6 +93,17 @@ window.SITE_CONTENT = {
       eyebrow: "Collectivism",
       title: "Students and teachers have specific expectations for each other.",
       statement: "A lenient teacher could be seen as irresponsible, while a strict teacher was generally given more respect.",
+      prompts: [
+        {
+          text: "Students often complained about strict rules.",
+          style: "statement"
+        },
+        {
+          text: "But some did not prefer easygoing teachers.",
+          style: "statement"
+        }
+      ],
+      promptSize: "large",
       image: "reading",
       imageAlt:
         "Students standing beside their desks and reading in a unified classroom scene",
