@@ -67,6 +67,20 @@ window.SITE_CONTENT = {
       title: "A high power distance society is often easier to accept unequal roles and authority.",
       statement:
         "Teachers’ strict and high requirements can be perceived as responsible and competent.",
+      prompts: [
+        {
+          text: "This hierarchy was visible in how students spoke about teachers.",
+          style: "statement"
+        },
+        {
+          text: "“She was strict, but also responsible, and her students performed well.”",
+          style: "quote"
+        },
+        {
+          text: "This judgment made her strictness easier to accept.",
+          style: "statement"
+        }
+      ],
       image: "notes",
       imageAlt:
         "Dense handwritten study notes arranged across a desk in dated yellow sheets",

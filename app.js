@@ -230,6 +230,19 @@
   const renderChapter = chapter => {
     const isRules = chapter.visualType === "rules";
     const image = chapter.image ? getImage(chapter.image) : null;
+    const promptLayer = chapter.prompts?.length
+      ? `
+        <div class="chapter-shade" aria-hidden="true"></div>
+        <div class="chapter-prompt-stack">
+          ${chapter.prompts
+            .map(
+              prompt =>
+                `<p class="chapter-prompt${prompt.style === "quote" ? " is-quote" : ""}">${escapeHTML(prompt.text)}</p>`
+            )
+            .join("")}
+        </div>
+      `
+      : "";
     const visual = isRules
       ? renderRuleVisual(chapter)
       : `
@@ -241,6 +254,7 @@
             loading="lazy"
           >
           <span class="chapter-number" aria-hidden="true">${escapeHTML(chapter.number)}</span>
+          ${promptLayer}
           ${
             chapter.annotation
               ? `<div class="chapter-annotation">${escapeHTML(chapter.annotation)}</div>`
@@ -249,36 +263,40 @@
         </div>
       `;
 
+    const copy = `
+      <div class="chapter-copy">
+        <p class="eyebrow reveal">${escapeHTML(chapter.number)} · ${escapeHTML(chapter.eyebrow)}</p>
+        <h2 class="reveal" id="${escapeHTML(chapter.id)}-title">${escapeHTML(chapter.title)}</h2>
+        ${chapter.transitionsFirst ? renderTransitions(chapter.transitions) : ""}
+        <p class="chapter-statement reveal">${escapeHTML(chapter.statement)}</p>
+        ${
+          chapter.quote
+            ? `
+              <figure class="chapter-quote reveal">
+                <blockquote>“${escapeHTML(chapter.quote)}”</blockquote>
+                ${
+                  chapter.quoteLabel
+                    ? `<figcaption>${escapeHTML(chapter.quoteLabel)}</figcaption>`
+                    : ""
+                }
+              </figure>
+            `
+            : ""
+        }
+        ${chapter.transitionsFirst ? "" : renderTransitions(chapter.transitions)}
+        ${chapter.citationId ? renderCitation(chapter.citationId) : ""}
+      </div>
+    `;
+    const content = `${visual}${copy}`;
+
     return `
       <article
-        class="chapter ${escapeHTML(chapter.layout)}"
+        class="chapter ${escapeHTML(chapter.layout)}${chapter.prompts ? " has-prompts" : ""}"
         id="${escapeHTML(chapter.id)}"
         ${chapter.image ? `data-image="${escapeHTML(chapter.image)}"` : ""}
         aria-labelledby="${escapeHTML(chapter.id)}-title"
       >
-        ${visual}
-        <div class="chapter-copy">
-          <p class="eyebrow reveal">${escapeHTML(chapter.number)} · ${escapeHTML(chapter.eyebrow)}</p>
-          <h2 class="reveal" id="${escapeHTML(chapter.id)}-title">${escapeHTML(chapter.title)}</h2>
-          ${chapter.transitionsFirst ? renderTransitions(chapter.transitions) : ""}
-          <p class="chapter-statement reveal">${escapeHTML(chapter.statement)}</p>
-          ${
-            chapter.quote
-              ? `
-                <figure class="chapter-quote reveal">
-                  <blockquote>“${escapeHTML(chapter.quote)}”</blockquote>
-                  ${
-                    chapter.quoteLabel
-                      ? `<figcaption>${escapeHTML(chapter.quoteLabel)}</figcaption>`
-                      : ""
-                  }
-                </figure>
-              `
-              : ""
-          }
-          ${chapter.transitionsFirst ? "" : renderTransitions(chapter.transitions)}
-          ${chapter.citationId ? renderCitation(chapter.citationId) : ""}
-        </div>
+        ${chapter.prompts ? `<div class="chapter-stage">${content}</div>` : content}
       </article>
     `;
   };
@@ -536,6 +554,79 @@
     update();
   };
 
+  const setupPowerSequence = () => {
+    const section = document.getElementById("power-distance");
+    const stage = section?.querySelector(".chapter-stage");
+    const prompts = Array.from(section?.querySelectorAll(".chapter-prompt") ?? []);
+    const shade = section?.querySelector(".chapter-shade");
+    const image = section?.querySelector(".chapter-image");
+    if (!section || !stage || !prompts.length || !shade || !image) return;
+
+    const desktopQuery = window.matchMedia("(min-width: 901px)");
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const revealRanges = [
+      [0.1, 0.24],
+      [0.32, 0.46],
+      [0.55, 0.69]
+    ];
+    let frame = 0;
+
+    const clamp = (value, min = 0, max = 1) =>
+      Math.min(Math.max(value, min), max);
+    const smoothstep = (start, end, value) => {
+      const amount = clamp((value - start) / (end - start));
+      return amount * amount * (3 - 2 * amount);
+    };
+
+    const reset = () => {
+      prompts.forEach(prompt => {
+        prompt.removeAttribute("style");
+        prompt.removeAttribute("aria-hidden");
+      });
+      shade.removeAttribute("style");
+      image.removeAttribute("style");
+    };
+
+    const update = () => {
+      frame = 0;
+      if (!desktopQuery.matches) {
+        reset();
+        return;
+      }
+
+      const travel = Math.max(section.offsetHeight - stage.offsetHeight, 1);
+      const progress = clamp(-section.getBoundingClientRect().top / travel);
+      const veil = smoothstep(0.06, 0.72, progress);
+
+      prompts.forEach((prompt, index) => {
+        const [start, end] = revealRanges[index] ?? [0.8, 0.9];
+        const amount = smoothstep(start, end, progress);
+        prompt.style.opacity = String(amount);
+        prompt.style.transform = reducedMotionQuery.matches
+          ? "none"
+          : `translate3d(0, ${36 * (1 - amount)}px, 0)`;
+        prompt.toggleAttribute("aria-hidden", amount < 0.04);
+      });
+
+      shade.style.opacity = String(veil * 0.64);
+      image.style.filter =
+        `saturate(${0.84 - veil * 0.28}) ` +
+        `contrast(1.04) brightness(${1 - veil * 0.3}) ` +
+        `blur(${veil * 4.5}px)`;
+    };
+
+    const queueUpdate = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(update);
+    };
+
+    window.addEventListener("scroll", queueUpdate, { passive: true });
+    window.addEventListener("resize", queueUpdate);
+    desktopQuery.addEventListener("change", queueUpdate);
+    reducedMotionQuery.addEventListener("change", queueUpdate);
+    update();
+  };
+
   const setupPageState = () => {
     const header = document.getElementById("siteHeader");
     const progress = document.getElementById("pageProgress");
@@ -596,5 +687,6 @@
   setupChapters();
   setupChart();
   setupFrameworkSequence();
+  setupPowerSequence();
   setupPageState();
 })();

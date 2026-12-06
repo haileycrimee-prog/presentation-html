@@ -86,13 +86,17 @@ svg {
 .noscript {
   position: absolute !important;
   width: 1px !important;
+  max-width: 1px !important;
   height: 1px !important;
+  max-height: 1px !important;
   padding: 0 !important;
   margin: -1px !important;
   overflow: hidden !important;
   clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
   white-space: nowrap !important;
   border: 0 !important;
+  contain: strict !important;
 }
 
 .page-progress {
@@ -1072,6 +1076,72 @@ svg {
   margin-top: 10px;
 }
 
+.chapter.has-prompts {
+  display: block;
+  height: 210svh;
+  min-height: 0;
+}
+
+.chapter.has-prompts .chapter-stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.36fr) minmax(390px, 1fr);
+  height: 100svh;
+}
+
+.chapter.has-prompts .chapter-visual,
+.chapter.has-prompts .chapter-copy {
+  height: 100svh;
+  min-height: 0;
+}
+
+.chapter-shade {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(12, 16, 13, 0.2), rgba(12, 16, 13, 0.88)),
+    rgba(35, 44, 37, 0.18);
+}
+
+.chapter-prompt-stack {
+  position: absolute;
+  z-index: 5;
+  right: 8%;
+  bottom: 12%;
+  left: 8%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(16px, 2.2vh, 28px);
+  pointer-events: none;
+}
+
+.chapter-prompt {
+  max-width: 84%;
+  margin: 0;
+  color: var(--white);
+  font-family: var(--serif);
+  font-size: clamp(21px, 1.7vw, 31px);
+  letter-spacing: -0.025em;
+  line-height: 1.18;
+  opacity: 0;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.72);
+  transform: translate3d(0, 36px, 0);
+  will-change: opacity, transform;
+}
+
+.chapter-prompt.is-quote {
+  max-width: 92%;
+  color: var(--mustard);
+  font-size: clamp(28px, 2.45vw, 46px);
+  font-style: italic;
+  line-height: 1.06;
+}
+
 .chapter-quote {
   max-width: 650px;
   margin: 30px 0 0;
@@ -1554,6 +1624,10 @@ svg {
     grid-template-columns: minmax(400px, 0.95fr) minmax(0, 1.05fr);
   }
 
+  .chapter.has-prompts .chapter-stage {
+    grid-template-columns: minmax(0, 1.05fr) minmax(400px, 0.95fr);
+  }
+
   .chapter-copy {
     padding-right: 34px;
     padding-left: 34px;
@@ -1718,6 +1792,49 @@ svg {
     order: 2;
     min-height: auto;
     padding: 70px var(--page-pad);
+  }
+
+  .chapter.has-prompts {
+    display: flex;
+    height: auto;
+    min-height: 100svh;
+  }
+
+  .chapter.has-prompts .chapter-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+
+  .chapter.has-prompts .chapter-visual {
+    height: 74svh;
+    min-height: 540px;
+  }
+
+  .chapter.has-prompts .chapter-copy {
+    height: auto;
+  }
+
+  .chapter.has-prompts .chapter-image {
+    filter: saturate(0.72) contrast(1.04) brightness(0.62) blur(2px);
+  }
+
+  .chapter.has-prompts .chapter-shade {
+    opacity: 0.64;
+  }
+
+  .chapter-prompt-stack {
+    right: 7%;
+    bottom: 9%;
+    left: 7%;
+  }
+
+  .chapter-prompt,
+  .chapter-prompt.is-quote {
+    max-width: 100%;
+    opacity: 1;
+    transform: none;
   }
 
   .rule-visual {
